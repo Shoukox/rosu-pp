@@ -26,6 +26,15 @@ pub struct Closest;
 /// Currently not implemented.
 pub struct Statistical;
 
+/// [`HitResultGenerator`] that generates the same hitresults as the
+/// `simulate` command of the `PerformanceCalculator` in [osu-tools].
+///
+/// Use it to get the exact same performance as osu-tools for a given accuracy
+/// and miss count.
+///
+/// [osu-tools]: https://github.com/ppy/osu-tools
+pub struct OsuTools;
+
 /// [`HitResultGenerator`] that ignores accuracy and generates solely based on
 /// [`HitResultPriority`].
 ///

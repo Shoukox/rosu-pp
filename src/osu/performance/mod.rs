@@ -586,11 +586,13 @@ unsafe fn generate_state(perf: &mut OsuPerformance<'_>) -> OsuScoreState {
         },
     }
 
-    let max_possible_combo = attrs.max_combo.saturating_sub(misses);
-
-    let max_combo = perf.combo.map_or(max_possible_combo, |combo| {
-        cmp::min(combo, max_possible_combo)
-    });
+    // Without a given combo, assume the highest combo that is possible with the
+    // misses. A given combo is only capped by the map's max combo, like lazer's
+    // performance calculator does.
+    let max_combo = perf.combo.map_or_else(
+        || attrs.max_combo.saturating_sub(misses),
+        |combo| cmp::min(combo, attrs.max_combo),
+    );
 
     perf.combo = Some(max_combo);
 

@@ -64,16 +64,17 @@ impl OsuPerformanceCalculator<'_> {
         let combo_based_estimated_miss_count = self.calculate_combo_based_estimated_miss_count();
         let mut score_based_estimated_miss_count = None;
 
-        let mut effective_miss_count =
-            if using_classic_slider_acc && !self.mods.sv2() && state.legacy_total_score.is_some() {
-                let legacy_score_miss_calc =
-                    OsuLegacyScoreMissCalculator::new(state, acc, mods, attrs);
+        let mut effective_miss_count = if using_classic_slider_acc
+            && !self.mods.sv2()
+            && state.legacy_total_score.is_some_and(|score| score > 0)
+        {
+            let legacy_score_miss_calc = OsuLegacyScoreMissCalculator::new(state, acc, mods, attrs);
 
-                *score_based_estimated_miss_count.insert(legacy_score_miss_calc.calculate())
-            } else {
-                // * Use combo-based miss count if this isn't a legacy score
-                combo_based_estimated_miss_count
-            };
+            *score_based_estimated_miss_count.insert(legacy_score_miss_calc.calculate())
+        } else {
+            // * Use combo-based miss count if this isn't a legacy score
+            combo_based_estimated_miss_count
+        };
 
         effective_miss_count = effective_miss_count.max(f64::from(state.hitresults.misses));
         effective_miss_count = effective_miss_count.min(f64::from(state.hitresults.total_hits()));
@@ -139,7 +140,8 @@ impl OsuPerformanceCalculator<'_> {
         );
         let acc_value = self.compute_accuracy_value();
 
-        let reading_value = self.compute_reading_value(effective_miss_count);
+        let reading_value =
+            self.compute_reading_value(effective_miss_count, aim_estimated_slider_breaks);
         let flashlight_value = self.compute_flashlight_value(effective_miss_count);
         let cognition_value = sum_cognition_difficulty(reading_value, flashlight_value);
 
@@ -301,7 +303,7 @@ impl OsuPerformanceCalculator<'_> {
         // * of the calculation we focus on hitting the timing hit window.
         let mut amount_hit_objects_with_acc = self.attrs.n_circles;
 
-        if !self.using_classic_slider_acc {
+        if !self.using_classic_slider_acc || self.mods.sv2() {
             amount_hit_objects_with_acc += self.attrs.n_sliders;
         }
 
@@ -376,12 +378,16 @@ impl OsuPerformanceCalculator<'_> {
         flashlight_value
     }
 
-    fn compute_reading_value(&self, effective_miss_count: f64) -> f64 {
+    fn compute_reading_value(
+        &self,
+        effective_miss_count: f64,
+        aim_estimated_slider_breaks: f64,
+    ) -> f64 {
         let mut reading_value = Reading::difficulty_to_performance(self.attrs.reading);
 
         if effective_miss_count > 0.0 {
             reading_value *= Self::calculate_miss_penalty(
-                effective_miss_count,
+                effective_miss_count + aim_estimated_slider_breaks,
                 self.attrs.reading_difficult_note_count,
             );
         }

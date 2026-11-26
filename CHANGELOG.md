@@ -1,3 +1,29 @@
+# Unreleased
+
+Synced with osu! `2026.1124.0`, the version osu!'s servers use for pp (`ppy/osu-queue-score-statistics`).
+
+- osu!standard
+  - Reading pp now includes the estimated aim slider breaks in its miss penalty, like the other skills.
+  - Legacy score miss estimation: the score multiplier of HT/DC/DT/NC is now based on the mods instead of the
+    clock rate, the full combo threshold is capped by the slider count again, and a legacy total score of 0 is
+    treated as missing.
+  - `DifficultyPeppyStars` follows lazer's new stable-like float calculation.
+  - Hidden no longer shortens the fade-in of sliders.
+  - The final strain section of aim no longer evicts stored strain peaks.
+  - Accuracy pp counts sliders for ScoreV2 scores with Classic.
+  - A given combo is only capped by the map's max combo, no longer by the max combo minus misses, like lazer.
+- osu!taiko
+  - Updated rhythm difficulty: new long gap penalty, non-hit objects have no rhythm difficulty, the rhythm skill
+    uses a doubled hit window, and the rhythm skill multiplier is now 0.77.
+  - Integer powers are calculated by multiplication, like lazer's `DiffUtils.Pow`.
+- Added the hitresult generator `OsuTools` for all modes. It generates the same hitresults as the `simulate` command
+  of osu-tools for a given accuracy and miss count, so the resulting pp equal osu-tools'.
+- Tests
+  - New taiko SS gate (`ext_taiko`) and non-SS gates for every mode (`ext_score_<variant>`: osu lazer, osu!stable
+    with legacy total score, taiko, catch, mania, mania Classic), see `scripts/gen_ext_score_refs.py`.
+  - Gates accept the `ROSU_PARITY_REL_TOL` environment variable to allow a relative tolerance on platforms whose
+    libm differs from the one the C# references were generated with.
+
 # v4.0.1 (2026-04-12)
 
 Fixed a bug about legacy score miss approximation

@@ -1,4 +1,4 @@
-"""Generate C# references for the extended parity tests (osu!standard, mania, catch).
+"""Generate C# references for the extended parity tests (osu!standard, taiko, mania, catch).
 
 For each map in the manifest and each of the 7 mod combos, runs the C#
 PerformanceCalculator `simulate <mode>` CLI (lazer, full-combo SS, 0 misses,
@@ -15,7 +15,7 @@ is emitted as Rust `None`.
 Usage:
     python gen_ext_refs.py <mode> <manifest.txt> <out.rs>
 
-`mode` is one of: osu, mania, catch.
+`mode` is one of: osu, mania, catch, taiko.
 """
 import json
 import subprocess
@@ -41,6 +41,7 @@ MODES = {
     "osu": ("ExtRef", "EXT_REFS"),
     "mania": ("ManiaExtRef", "MANIA_EXT_REFS"),
     "catch": ("CatchExtRef", "CATCH_EXT_REFS"),
+    "taiko": ("TaikoExtRef", "TAIKO_EXT_REFS"),
 }
 
 

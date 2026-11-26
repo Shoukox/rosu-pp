@@ -35,7 +35,7 @@ impl<'a> OsuLegacyScoreMissCalculator<'a> {
             return 0.0;
         }
 
-        let Some(legacy_total_score) = state.legacy_total_score else {
+        let Some(legacy_total_score) = state.legacy_total_score.filter(|&score| score != 0) else {
             return 0.0;
         };
 
@@ -146,9 +146,10 @@ impl<'a> OsuLegacyScoreMissCalculator<'a> {
         // * Consider that full combo is maximum combo minus dropped slider tails since they don't contribute to combo but also don't break it
         // * In classic scores we can't know the amount of dropped sliders so we estimate it
         let full_combo_threshold = f64::from(attrs.max_combo)
-            - (4.0
-                + likely_missed_sliderend_portion
-                    * f64::min(f64::from(attrs.n_sliders), f64::from(attrs.n_sliders)));
+            - f64::min(
+                4.0 + likely_missed_sliderend_portion * f64::from(attrs.n_sliders),
+                f64::from(attrs.n_sliders),
+            );
 
         if f64::from(state.max_combo) < full_combo_threshold {
             miss_count = f64::powf(
@@ -189,7 +190,7 @@ impl<'a> OsuLegacyScoreMissCalculator<'a> {
             multiplier *= 0.5;
         }
 
-        if mods.clock_rate() < 1.0 {
+        if mods.ht() || mods.dc() {
             multiplier *= 0.3;
         }
 
@@ -201,7 +202,7 @@ impl<'a> OsuLegacyScoreMissCalculator<'a> {
             multiplier *= if score_v2 { 1.10 } else { 1.06 };
         }
 
-        if mods.clock_rate() > 1.0 {
+        if mods.dt() || mods.nc() {
             multiplier *= if score_v2 { 1.20 } else { 1.12 };
         }
 
@@ -214,7 +215,7 @@ impl<'a> OsuLegacyScoreMissCalculator<'a> {
         }
 
         if mods.rx() || mods.ap() {
-            multiplier *= 0.0;
+            return 0.0;
         }
 
         multiplier

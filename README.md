@@ -11,8 +11,8 @@ with emphasis on a precise translation to Rust for the most [accurate results](#
 while also providing a significant [boost in performance](#speed).
 
 Last commits of the ported code:
-  - [osu!lazer] : `28c846b4d9366484792e27f4729cd1afa2cdeb66` (2025-10-13)
-  - [osu!tools] : `ab97b64f60901952926b2121ddffb8976d7f8775` (2025-10-16)
+  - [osu!lazer] : `dac23f461ee9f38f2de6a63f19c10cecee0bd4e9` (2026-11-24, release `2026.1124.0`, the version used by `osu-queue-score-statistics`)
+  - [osu!tools] : `8ce45b33c61e977b577fa1579c169371ed7b6c76` (2026-09-12, built against `ppy.osu.Game*` `2026.1124.0`)
 
 News posts of the latest updates: <https://osu.ppy.sh/home/news/2025-10-29-performance-points-star-rating-updates>
 

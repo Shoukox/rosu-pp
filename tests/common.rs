@@ -94,3 +94,23 @@ impl_float!(f32 f64);
 pub trait AssertEq {
     fn assert_eq(&self, expected: &Self);
 }
+
+/// Whether two values from the Rust port and C# agree.
+///
+/// Bit-exact by default. Different platforms' libm implementations (e.g. glibc
+/// vs the Windows CRT used by .NET) may differ in the last bit for functions
+/// like `pow` or `exp`, so a relative tolerance can be set through the
+/// `ROSU_PARITY_REL_TOL` environment variable (e.g. `1e-12`).
+#[allow(dead_code, reason = "not used by every test binary")]
+pub fn parity(rs: f64, cs: f64) -> bool {
+    if rs.to_bits() == cs.to_bits() {
+        return true;
+    }
+
+    let tol = std::env::var("ROSU_PARITY_REL_TOL")
+        .ok()
+        .and_then(|s| s.parse::<f64>().ok())
+        .unwrap_or(0.0);
+
+    (rs - cs).abs() <= tol * f64::max(rs.abs(), cs.abs())
+}

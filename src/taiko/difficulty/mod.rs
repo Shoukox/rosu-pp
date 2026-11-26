@@ -20,7 +20,7 @@ use crate::{
         object::TaikoObject,
     },
     util::{
-        difficulty::{norm, reverse_lerp},
+        difficulty::{self as diff_utils, norm, reverse_lerp},
         traits::IOrderedEnumerable,
     },
 };
@@ -39,7 +39,7 @@ mod utils;
 
 #[expect(clippy::unreadable_literal, reason = "staying in-sync with lazer")]
 const DIFFICULTY_MULTIPLIER: f64 = 0.084375;
-const RHYTHM_SKILL_MULTIPLIER: f64 = 0.75 * DIFFICULTY_MULTIPLIER;
+const RHYTHM_SKILL_MULTIPLIER: f64 = 0.770 * DIFFICULTY_MULTIPLIER;
 const READING_SKILL_MULTIPLIER: f64 = 0.100 * DIFFICULTY_MULTIPLIER;
 const COLOR_SKILL_MULTIPLIER: f64 = 0.375 * DIFFICULTY_MULTIPLIER;
 const STAMINA_SKILL_MULTIPLIER: f64 = 0.445 * DIFFICULTY_MULTIPLIER;
@@ -340,7 +340,7 @@ impl DifficultyValues {
         let mono_stamina_rating =
             single_color_stamina.into_difficulty_value() * STAMINA_SKILL_MULTIPLIER;
         let mono_stamina_factor = if stamina_skill.abs() >= f64::EPSILON {
-            (mono_stamina_rating / stamina_skill).powf(5.0)
+            diff_utils::pow(mono_stamina_rating / stamina_skill, 5)
         } else {
             1.0
         };
